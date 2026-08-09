@@ -22,6 +22,18 @@ public class ConverterController {
         this.converterService = converterService;
     }
 
+    @GetMapping(value = "/fhir2uml", produces = MediaType.TEXT_HTML_VALUE)
+    @CrossOrigin(origins = "*")
+    public String apiInfo() {
+        return """
+                <!DOCTYPE html>
+                <meta charset="UTF-8">
+                <title>fhir2uml API</title>
+                <p>This is the <code>POST /api/fhir2uml</code> endpoint.
+                See the <a href="../index.html">API description</a>.</p>
+                """;
+    }
+
     @PostMapping("/fhir2uml")
     @CrossOrigin(origins = "*")
     public ResponseEntity<?> convertFhir2Uml(

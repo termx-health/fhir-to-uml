@@ -5,7 +5,7 @@
 #   curl -X POST http://localhost:8080/api/fhir2uml \
 #        -H 'Content-Type: image/png' --data-binary @structuredefinition.json -o diagram.png
 #
-# The PLANT_UML_URL below points at the bundled `plantuml` service and
+# The PLANTUML_TARGET below points at the bundled `plantuml` service and
 # overrides whatever is in fhir2uml.env.
 services:
   server:
@@ -17,7 +17,7 @@ services:
     env_file:
       - fhir2uml.env
     environment:
-      - PLANT_UML_URL=http://plantuml:8080
+      - PLANTUML_TARGET=http://plantuml:8080
     depends_on:
       - plantuml
 
