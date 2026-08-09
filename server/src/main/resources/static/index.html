@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fhir2uml &mdash; FHIR StructureDefinition &rarr; UML conversion service</title>
+  <style>
+    :root {
+      --primary: #1464C0;
+      --bg: #f7f9fc;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 2rem 1.5rem;
+    }
+    header .wrap { max-width: 960px; margin: 0 auto; }
+    header h1 { margin: 0 0 .5rem; font-size: 2rem; }
+    header p { margin: 0; opacity: .9; }
+    header code {
+      background: rgba(255, 255, 255, .18);
+      color: #fff;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+    section { margin-bottom: 2.5rem; }
+    h2 {
+      font-size: 1.4rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: .35rem;
+      margin-top: 0;
+    }
+    h3 { font-size: 1.1rem; margin-top: 1.5rem; }
+    code {
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: .9em;
+      background: #eef2f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: .85rem;
+    }
+    pre code { background: transparent; padding: 0; color: inherit; }
+    .endpoint {
+      display: inline-block;
+      background: #eef2f7;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: .85rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #10b981;
+      color: #fff;
+      font-size: .75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: .4rem;
+      vertical-align: middle;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: .5rem .75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: #eef2f7; }
+    footer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: .85rem;
+      border-top: 1px solid var(--border);
+    }
+    a { color: var(--primary); }
+    .default { color: var(--muted); font-size: .85em; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>fhir2uml</h1>
+    <p>REST API for converting FHIR <code>StructureDefinition</code> resources into UML class diagrams.</p>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Project goal</h2>
+    <p>
+      <strong>fhir2uml</strong> converts FHIR <code>StructureDefinition</code> resources into UML
+      class diagrams (<a href="https://plantuml.com/" target="_blank" rel="noopener">PlantUML</a>),
+      returned as PlantUML text or as a rendered PNG/SVG image. Part of the <strong>HELEX</strong>
+      ecosystem, it adds UML modelling to the platform and helps bridge FHIR data models with
+      traditional software-modelling tools.
+    </p>
+    <p>
+      Rendering is <strong>offloaded</strong> to an external PlantUML HTTP server: the service parses
+      the <code>StructureDefinition</code>, emits PlantUML text, then (for image output) encodes that
+      text and calls the configured PlantUML server. The image therefore ships with no Graphviz and
+      no bundled <code>plantuml.jar</code>.
+    </p>
+    <p>
+      Try it in the sandbox:
+      <a href="https://fhir-uml-converter.online" target="_blank" rel="noopener">fhir-uml-converter.online</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2>Endpoints</h2>
+    <table>
+      <thead>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+      <tr><td>POST</td><td><span class="endpoint">/api/fhir2uml</span></td><td>Convert a FHIR <code>StructureDefinition</code> to UML (text, PNG or SVG)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>POST <code>/api/fhir2uml</code></h2>
+    <p>
+      Send a FHIR <code>StructureDefinition</code> JSON as the raw request body. The
+      <strong>output format is chosen by the <code>Content-Type</code> request header</strong>.
+    </p>
+
+    <h3>Output format &mdash; <code>Content-Type</code></h3>
+    <table>
+      <thead>
+      <tr><th><code>Content-Type</code></th><th>Response</th></tr>
+      </thead>
+      <tbody>
+      <tr><td><code>image/png</code></td><td>PNG diagram</td></tr>
+      <tr><td><code>image/svg+xml</code></td><td>SVG diagram</td></tr>
+      <tr><td>anything else (e.g. <code>text/plain</code>)</td><td>PlantUML text</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Options</h3>
+    <table>
+      <thead>
+      <tr><th>Header</th><th>Description</th><th>Default</th></tr>
+      </thead>
+      <tbody>
+      <tr><td><code>Accept</code></td><td>UML view via a <code>view</code> parameter: <code>application/json; view=snapshot</code> or <code>view=differential</code>.</td><td class="default">snapshot</td></tr>
+      <tr><td><code>Content-Disposition</code></td><td><code>inline</code>, or <code>attachment; filename="diagram.png"</code> to force download.</td><td class="default">inline</td></tr>
+      <tr><td><code>X-Hide-Removed-Objects</code></td><td>Exclude removed/unsupported elements.</td><td class="default">true</td></tr>
+      <tr><td><code>X-Show-Constraints</code></td><td>Include FHIR constraints.</td><td class="default">true</td></tr>
+      <tr><td><code>X-Show-Bindings</code></td><td>Show value-set bindings.</td><td class="default">true</td></tr>
+      <tr><td><code>X-Reduce-Slice-Classes</code></td><td>Collapse sliced elements into fewer UML classes.</td><td class="default">false</td></tr>
+      <tr><td><code>X-Hide-Legend</code></td><td>Hide the legend/notes.</td><td class="default">false</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Example &mdash; rendered PNG</h3>
+<pre><code>curl -X POST http://localhost:8080/api/fhir2uml \
+  -H 'Content-Type: image/png' \
+  --data-binary @structuredefinition.json -o diagram.png</code></pre>
+
+    <h3>Example &mdash; PlantUML text</h3>
+<pre><code>curl -X POST http://localhost:8080/api/fhir2uml \
+  -H 'Content-Type: text/plain' \
+  --data-binary @structuredefinition.json</code></pre>
+
+    <h3>Example &mdash; differential SVG, forced download</h3>
+<pre><code>curl -X POST http://localhost:8080/api/fhir2uml \
+  -H 'Accept: application/json; view=differential' \
+  -H 'Content-Type: image/svg+xml' \
+  -H 'Content-Disposition: attachment; filename="patient.svg"' \
+  -H 'X-Show-Constraints: false' \
+  --data-binary @structuredefinition.json -o patient.svg</code></pre>
+  </section>
+
+  <section>
+    <h2>Configuration</h2>
+    <p>The server is configured entirely through environment variables:</p>
+    <table>
+      <thead>
+      <tr><th>Variable</th><th>Default</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+      <tr><td><code>PLANT_UML_URL</code></td><td><code>https://example.com/plantuml</code></td><td>Base URL of the PlantUML HTTP server used to render PNG/SVG.</td></tr>
+      <tr><td><code>SERVER_PORT</code></td><td><code>8080</code></td><td>Port the REST API listens on.</td></tr>
+      <tr><td><code>JDK_JAVA_OPTIONS</code></td><td class="default">unset</td><td>Optional JVM flags applied to the server and the converter subprocess (e.g. <code>-XX:MaxRAMPercentage=40</code>).</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  fhir2uml &mdash; part of the HELEX ecosystem.
+  See the <a href="https://github.com/termx-health/fhir-to-uml" target="_blank" rel="noopener">source on GitHub</a>.
+</footer>
+</body>
+</html>
