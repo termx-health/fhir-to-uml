@@ -13,7 +13,7 @@ The project is two JVM modules plus an external renderer:
 ```
             ┌──────────────┐   PlantUML text   ┌──────────────┐   PNG/SVG   ┌──────────────────┐
  FHIR JSON ─▶│   server     │──────────────────▶│  converter   │            │  PlantUML server │
-   (HTTP)    │ (Spring Boot)│                   │ (HAPI FHIR)  │            │   (PLANT_UML_URL)│
+   (HTTP)    │ (Spring Boot)│                   │ (HAPI FHIR)  │            │   (PLANTUML_TARGET)│
             │              │◀──────────────────│   subprocess │            │                  │
             └──────┬───────┘   PlantUML text   └──────────────┘            └────────▲─────────┘
                    │                                                                 │
@@ -22,7 +22,7 @@ The project is two JVM modules plus an external renderer:
 
 - **`converter/`** — a CLI (HAPI FHIR) that parses a `StructureDefinition` and emits **PlantUML text**.
 - **`server/`** — a Spring Boot REST API that runs the converter and, for image output, offloads
-  rendering to a **PlantUML HTTP server** (it encodes the text and calls `PLANT_UML_URL`).
+  rendering to a **PlantUML HTTP server** (it encodes the text and calls `PLANTUML_TARGET`).
 
 Because rendering is offloaded, the image contains **no Graphviz and no `plantuml.jar`** — the
 TermX ecosystem already runs a PlantUML server, and any [PlantUML server](https://plantuml.com/server)
@@ -69,7 +69,7 @@ The server is configured entirely through environment variables (see [`fhir2uml.
 
 | Variable           | Default                          | Description |
 |--------------------|----------------------------------|-------------|
-| `PLANT_UML_URL`    | `https://demo.termx.org/plantuml`| Base URL of the PlantUML HTTP server used to render PNG/SVG. |
+| `PLANTUML_TARGET`    | `https://demo.termx.org/plantuml`| Base URL of the PlantUML HTTP server used to render PNG/SVG. |
 | `SERVER_PORT`      | `8080`                           | Port the REST API listens on. Update the published port in compose to match. |
 | `JDK_JAVA_OPTIONS` | *(unset)*                        | Optional JVM flags applied to the server **and** the converter subprocess (e.g. `-XX:MaxRAMPercentage=40`). |
 
@@ -152,7 +152,7 @@ cd server
 # the server invokes the converter jar by name; place it alongside, or run via Docker
 cp ../converter/build/libs/fhir-uml-generation.jar .
 
-PLANT_UML_URL=https://demo.termx.org/plantuml \
+PLANTUML_TARGET=https://demo.termx.org/plantuml \
   java -jar build/libs/fhir-uml-converter.jar
 ```
 
