@@ -139,13 +139,15 @@
       <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
       </thead>
       <tbody>
-      <tr><td>POST</td><td><span class="endpoint">/api/fhir2uml</span></td><td>Convert a FHIR <code>StructureDefinition</code> to UML (text, PNG or SVG)</td></tr>
+      <tr><td>POST</td><td><span class="endpoint">/</span></td><td>Convert a FHIR <code>StructureDefinition</code> to UML (text, PNG or SVG)</td></tr>
+      <tr><td>GET</td><td><span class="endpoint">/</span></td><td>This documentation page</td></tr>
+      <tr><td>GET</td><td><span class="endpoint">/health</span></td><td>Liveness probe</td></tr>
       </tbody>
     </table>
   </section>
 
   <section>
-    <h2>POST <code>/api/fhir2uml</code></h2>
+    <h2>POST <code>/</code></h2>
     <p>
       Send a FHIR <code>StructureDefinition</code> JSON as the raw request body. The
       <strong>output format is chosen by the <code>Content-Type</code> request header</strong>.
@@ -180,17 +182,17 @@
     </table>
 
     <h3>Example &mdash; rendered PNG</h3>
-<pre><code>curl -X POST http://localhost:8080/api/fhir2uml \
+<pre><code>curl -X POST http://localhost:8080/ \
   -H 'Content-Type: image/png' \
   --data-binary @structuredefinition.json -o diagram.png</code></pre>
 
     <h3>Example &mdash; PlantUML text</h3>
-<pre><code>curl -X POST http://localhost:8080/api/fhir2uml \
+<pre><code>curl -X POST http://localhost:8080/ \
   -H 'Content-Type: text/plain' \
   --data-binary @structuredefinition.json</code></pre>
 
     <h3>Example &mdash; differential SVG, forced download</h3>
-<pre><code>curl -X POST http://localhost:8080/api/fhir2uml \
+<pre><code>curl -X POST http://localhost:8080/ \
   -H 'Accept: application/json; view=differential' \
   -H 'Content-Type: image/svg+xml' \
   -H 'Content-Disposition: attachment; filename="patient.svg"' \
@@ -211,6 +213,16 @@
       <tr><td><code>JDK_JAVA_OPTIONS</code></td><td class="default">unset</td><td>Optional JVM flags applied to the server and the converter subprocess (e.g. <code>-XX:MaxRAMPercentage=40</code>).</td></tr>
       </tbody>
     </table>
+  </section>
+
+  <section>
+    <h2>Health check</h2>
+    <p>
+      <code>GET /health</code> returns a small JSON document with the service status,
+      suitable for Kubernetes/Docker health probes.
+    </p>
+<pre><code>$ curl http://localhost:8080/health
+{"status":"UP","service":"fhir2uml"}</code></pre>
   </section>
 </main>
 

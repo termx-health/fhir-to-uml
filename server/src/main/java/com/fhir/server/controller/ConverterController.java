@@ -5,16 +5,19 @@ import com.fhir.server.util.BodyMediaType;
 import com.fhir.server.util.Config;
 import com.fhir.server.util.ContentDispositionType;
 import com.fhir.server.util.ViewMode;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api")
 public class ConverterController {
     private final ConverterService converterService;
 
@@ -22,19 +25,27 @@ public class ConverterController {
         this.converterService = converterService;
     }
 
-    @GetMapping(value = "/fhir2uml", produces = MediaType.TEXT_HTML_VALUE)
+    // Mapping POST to "/" makes the handler mapping claim the "/" path, which stops
+    // Spring's static welcome-page handler from serving index.html on GET "/". Serve the
+    // documentation page explicitly so GET "/" keeps working.
+    @GetMapping(value = "/", produces = MediaType.TEXT_HTML_VALUE)
     @CrossOrigin(origins = "*")
-    public String apiInfo() {
-        return """
-                <!DOCTYPE html>
-                <meta charset="UTF-8">
-                <title>fhir2uml API</title>
-                <p>This is the <code>POST /api/fhir2uml</code> endpoint.
-                See the <a href="../index.html">API description</a>.</p>
-                """;
+    public ResponseEntity<Resource> docs() {
+        return ResponseEntity.ok()
+                .contentType(MediaType.TEXT_HTML)
+                .body(new ClassPathResource("static/index.html"));
     }
 
-    @PostMapping("/fhir2uml")
+    @GetMapping("/health")
+    @CrossOrigin(origins = "*")
+    public Map<String, String> health() {
+        Map<String, String> status = new LinkedHashMap<>();
+        status.put("status", "UP");
+        status.put("service", "fhir2uml");
+        return status;
+    }
+
+    @PostMapping("/")
     @CrossOrigin(origins = "*")
     public ResponseEntity<?> convertFhir2Uml(
             @RequestBody String body,
