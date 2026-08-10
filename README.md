@@ -108,6 +108,16 @@ Content-Disposition: attachment; filename="patient.svg"
 X-Show-Constraints: false
 ```
 
+### `GET /health`
+
+Liveness probe returning a small JSON document with the service status, suitable for
+Kubernetes/Docker health probes.
+
+```bash
+$ curl http://localhost:8080/health
+{"status":"UP","service":"fhir2uml"}
+```
+
 ## Building from source
 
 **Requirements:** Java 25+ (Temurin/OpenJDK). The bundled Gradle wrapper handles Gradle 9.4.
