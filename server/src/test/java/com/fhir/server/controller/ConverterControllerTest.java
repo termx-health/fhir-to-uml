@@ -36,7 +36,7 @@ class ConverterControllerTest {
         byte[] png = {(byte) 0x89, 'P', 'N', 'G'};
         when(converterService.convertFhirToUml(any(String.class), any(Config.class))).thenReturn(png);
 
-        mockMvc.perform(post("/api/fhir2uml")
+        mockMvc.perform(post("/")
                         .contentType(MediaType.IMAGE_PNG)
                         .content(FHIR_BODY))
                 .andExpect(status().isOk())
@@ -49,7 +49,7 @@ class ConverterControllerTest {
         byte[] uml = "@startuml\n@enduml".getBytes();
         when(converterService.convertFhirToUml(any(String.class), any(Config.class))).thenReturn(uml);
 
-        mockMvc.perform(post("/api/fhir2uml")
+        mockMvc.perform(post("/")
                         .contentType(MediaType.TEXT_PLAIN)
                         .content(FHIR_BODY))
                 .andExpect(status().isOk())

@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
 public class ConverterController {
     private final ConverterService converterService;
 
@@ -22,19 +21,7 @@ public class ConverterController {
         this.converterService = converterService;
     }
 
-    @GetMapping(value = "/fhir2uml", produces = MediaType.TEXT_HTML_VALUE)
-    @CrossOrigin(origins = "*")
-    public String apiInfo() {
-        return """
-                <!DOCTYPE html>
-                <meta charset="UTF-8">
-                <title>fhir2uml API</title>
-                <p>This is the <code>POST /api/fhir2uml</code> endpoint.
-                See the <a href="../index.html">API description</a>.</p>
-                """;
-    }
-
-    @PostMapping("/fhir2uml")
+    @PostMapping("/")
     @CrossOrigin(origins = "*")
     public ResponseEntity<?> convertFhir2Uml(
             @RequestBody String body,

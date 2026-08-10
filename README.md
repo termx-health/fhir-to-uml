@@ -53,12 +53,12 @@ docker compose -f docker-compose.example.yml up -d
 
 ```bash
 # Rendered PNG
-curl -X POST http://localhost:8080/api/fhir2uml \
+curl -X POST http://localhost:8080/ \
      -H 'Content-Type: image/png' \
      --data-binary @structuredefinition.json -o diagram.png
 
 # PlantUML text
-curl -X POST http://localhost:8080/api/fhir2uml \
+curl -X POST http://localhost:8080/ \
      -H 'Content-Type: text/plain' \
      --data-binary @structuredefinition.json
 ```
@@ -75,7 +75,7 @@ The server is configured entirely through environment variables (see [`fhir2uml.
 
 ## REST API
 
-### `POST /api/fhir2uml`
+### `POST /`
 
 Send a FHIR `StructureDefinition` JSON as the request body. The **output format is chosen by the
 `Content-Type` request header**:
@@ -101,7 +101,7 @@ Other headers:
 **Example**
 
 ```http
-POST http://localhost:8080/api/fhir2uml
+POST http://localhost:8080/
 Accept: application/json; view=differential
 Content-Type: image/svg+xml
 Content-Disposition: attachment; filename="patient.svg"
